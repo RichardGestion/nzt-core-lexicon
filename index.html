@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NZT-LEXICON · Biblioteca Cognitiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b10; --panel:rgba(14,18,27,.85); --line:rgba(0,242,254,.16);
+  --cyan:#00f2fe; --gold:#f5af19; --red:#ff3b5c; --green:#2ecc71;
+  --text:#d9e6ee; --muted:#6b7c8c;
+  --mono:'JetBrains Mono',monospace; --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(0,242,254,.08),transparent 60%),
+  radial-gradient(ellipse 60% 40% at 90% 110%,rgba(245,175,25,.06),transparent 60%),
+  linear-gradient(rgba(0,242,254,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,242,254,.04) 1px,transparent 1px);
+  background-size:auto,auto,52px 52px,52px 52px}
+.mono{font-family:var(--mono)} .muted{color:var(--muted)}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:18px 20px}
+.brand{font-family:var(--mono);font-weight:700;font-size:1.3rem;letter-spacing:.05em}
+.brand span{color:var(--gold)}
+.brand small{display:block;font-size:.55rem;letter-spacing:.28em;color:var(--muted);font-weight:400;margin-top:3px}
+nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--cyan);
+  background:rgba(0,242,254,.06);border:1px solid var(--line);border-radius:7px;padding:8px 13px;cursor:pointer;
+  text-decoration:none;transition:.2s}
+.nav-btn:hover{background:rgba(0,242,254,.15);box-shadow:0 0 14px rgba(0,242,254,.25)}
+.nav-btn.active{color:var(--gold);border-color:rgba(245,175,25,.5)}
+.badge{background:var(--gold);color:#04141a;border-radius:10px;padding:1px 7px;font-weight:700;margin-left:5px}
+main{max-width:1180px;margin:0 auto;padding:10px 20px 80px}
+.view{display:none}.view.on{display:block;animation:vin .45s cubic-bezier(.22,.9,.3,1)}
+@keyframes vin{from{opacity:0;filter:blur(10px);transform:scale(1.015)}to{opacity:1;filter:none;transform:none}}
+/* ── Biblioteca ── */
+.cat-title{font-family:var(--mono);font-size:.8rem;letter-spacing:.26em;color:var(--text);
+  border-left:3px solid var(--gold);padding-left:12px;margin:30px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.book{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;cursor:pointer;
+  transition:.25s;position:relative;overflow:hidden}
+.book:hover{transform:translateY(-3px);border-color:rgba(0,242,254,.45);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 18px rgba(0,242,254,.12)}
+.book .ic{font-size:1.5rem}
+.book h3{font-size:.98rem;margin:8px 0 4px;font-weight:600}
+.book .fu{font-family:var(--mono);font-size:.58rem;color:var(--gold);opacity:.8;letter-spacing:.05em;min-height:24px}
+.book .meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.6rem;color:var(--muted);margin:10px 0 6px}
+.pbar{height:4px;background:rgba(0,242,254,.1);border-radius:3px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .8s;box-shadow:0 0 8px rgba(0,242,254,.6)}
+/* ── Lector ── */
+.reader-top{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.reader-top h2{font-size:1rem;font-weight:600;flex:1}
+.counter{font-family:var(--mono);font-size:.72rem;color:var(--cyan)}
+.stage{perspective:1200px;max-width:760px;margin:0 auto}
+.card{background:var(--panel);border:1px solid rgba(0,242,254,.28);border-radius:16px;
+  padding:30px 30px 24px;min-height:420px;backdrop-filter:blur(12px);position:relative;
+  box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 30px rgba(0,242,254,.07);
+  transition:transform .3s,opacity .3s,filter .3s;touch-action:pan-y}
+.card.out-l{transform:translateX(-70px) rotate(-2deg);opacity:0;filter:blur(8px)}
+.card.out-r{transform:translateX(70px) rotate(2deg);opacity:0;filter:blur(8px)}
+.card.in{animation:cardin .35s cubic-bezier(.22,.9,.3,1)}
+@keyframes cardin{from{opacity:0;transform:translateX(40px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.chip{display:inline-block;font-family:var(--mono);font-size:.56rem;letter-spacing:.2em;color:var(--cyan);
+  border:1px solid var(--line);border-radius:20px;padding:4px 12px;margin-bottom:16px}
+.card h3{font-size:1.35rem;font-weight:800;margin-bottom:14px;line-height:1.3}
+.card .body{font-size:.95rem;line-height:1.75;color:var(--text)}
+.gold-box{margin-top:18px;padding:13px 16px;border:1px solid rgba(245,175,25,.45);border-radius:9px;
+  background:rgba(245,175,25,.06);font-size:.85rem;line-height:1.6}
+.gold-box b{color:var(--gold);font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;display:block;margin-bottom:5px}
+.recall{margin-top:16px;border:1px dashed rgba(0,242,254,.35);border-radius:9px;padding:13px 16px;background:rgba(0,242,254,.03)}
+.recall .q{font-size:.88rem;color:var(--cyan);line-height:1.6}
+.recall .a{margin-top:10px;font-size:.88rem;line-height:1.6;color:var(--gold);display:none}
+.recall.open .a{display:block;animation:vin .3s}
+.recall button{margin-top:10px}
+/* idiomas */
+.lang-text{font-size:1.9rem;font-weight:800;line-height:1.4;margin-bottom:6px}
+.lang-roman{font-family:var(--mono);font-size:.85rem;color:var(--cyan);margin-bottom:14px}
+.lang-fon{padding:12px 16px;border-radius:9px;background:rgba(245,175,25,.07);border:1px solid rgba(245,175,25,.4);
+  font-family:var(--mono);font-size:1rem;color:var(--gold);letter-spacing:.04em;margin-bottom:12px}
+.lang-fon b{font-size:.56rem;letter-spacing:.24em;display:block;margin-bottom:5px;opacity:.8}
+.lang-es{font-size:1rem;color:var(--text);margin-bottom:10px}
+.lang-note{font-size:.78rem;color:var(--muted);line-height:1.6}
+.audio-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+/* botones */
+.btn{font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.12em;cursor:pointer;
+  border-radius:8px;padding:12px 18px;transition:.2s;border:1px solid var(--line)}
+.btn-cyan{background:rgba(0,242,254,.1);color:var(--cyan)}
+.btn-cyan:hover{background:rgba(0,242,254,.22);box-shadow:0 0 16px rgba(0,242,254,.3)}
+.btn-gold{background:var(--gold);color:#04141a;border-color:var(--gold)}
+.btn-gold:hover{box-shadow:0 0 22px rgba(245,175,25,.5)}
+.btn-red{background:rgba(255,59,92,.08);color:var(--red);border-color:rgba(255,59,92,.4)}
+.btn-red:hover{background:rgba(255,59,92,.18)}
+.btn-green{background:rgba(46,204,113,.1);color:var(--green);border-color:rgba(46,204,113,.45)}
+.btn-green:hover{background:rgba(46,204,113,.2);box-shadow:0 0 16px rgba(46,204,113,.3)}
+.controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.leitner{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(0,242,254,.12);border:1px solid var(--line)}
+.dot.fill{background:var(--gold);box-shadow:0 0 8px rgba(245,175,25,.7)}
+.hint{text-align:center;font-family:var(--mono);font-size:.58rem;color:var(--muted);letter-spacing:.14em;margin-top:16px}
+/* cierre */
+.done{max-width:600px;margin:6vh auto;text-align:center;background:var(--panel);border:1px solid rgba(245,175,25,.4);
+  border-radius:16px;padding:44px 30px}
+.done .big{font-size:3rem;margin-bottom:10px}
+.done h2{font-size:1.4rem;margin-bottom:10px}
+.done p{color:var(--muted);line-height:1.7;font-size:.9rem;margin-bottom:24px}
+.done .stats{font-family:var(--mono);color:var(--cyan);font-size:.8rem;margin-bottom:24px}
+.toast{position:fixed;right:20px;bottom:20px;z-index:99;background:var(--panel);border-left:3px solid var(--gold);
+  border-radius:8px;padding:12px 18px;font-family:var(--mono);font-size:.7rem;max-width:320px;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);animation:vin .3s}
+@media(max-width:640px){.card{padding:22px 18px;min-height:380px}.lang-text{font-size:1.5rem}header{gap:8px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">NZT<span>//</span>LEXICON
+    <small>BIBLIOTECA COGNITIVA · LIC. RICHARD SUÁREZ</small>
+  </div>
+  <nav>
+    <button class="nav-btn active" id="nav-bib" onclick="irBiblioteca()">📚 BIBLIOTECA</button>
+    <button class="nav-btn" id="nav-rep" onclick="irRepaso()">🔁 REPASO<span class="badge" id="rep-badge">0</span></button>
+    <button class="nav-btn" onclick="abrirLibro('tecnicas')">🧠 TÉCNICAS</button>
+    <a class="nav-btn" href="../">⚡ NZT-CORE</a>
+  </nav>
+</header>
+
+<main>
+  <!-- BIBLIOTECA -->
+  <section id="v-bib" class="view on"></section>
+
+  <!-- LECTOR -->
+  <section id="v-read" class="view">
+    <div class="reader-top">
+      <button class="btn btn-cyan" onclick="salirLector()">← VOLVER</button>
+      <h2 id="r-title"></h2>
+      <span class="counter mono" id="r-count"></span>
+    </div>
+    <div class="pbar" style="max-width:760px;margin:0 auto 18px"><div class="pfill" id="r-pbar"></div></div>
+    <div class="stage"><div class="card" id="card"></div></div>
+    <div class="controls" id="nav-controls">
+      <button class="btn btn-cyan" onclick="nav(-1)">◀ ANTERIOR</button>
+      <button class="btn btn-cyan" onclick="nav(1)">SIGUIENTE ▶</button>
+    </div>
+    <div class="leitner">
+      <button class="btn btn-red" onclick="marcar(false)">✗ REPASAR PRONTO [1]</button>
+      <button class="btn btn-green" onclick="marcar(true)">✓ LO SÉ · ESPACIAR [2]</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <p class="hint">DESLIZA ← → · TECLADO: ←/→ NAVEGAR · ESPACIO REVELAR · 1 REPASAR · 2 LO SÉ</p>
+  </section>
+
+  <!-- CIERRE -->
+  <section id="v-done" class="view">
+    <div class="done">
+      <div class="big" id="d-ic">🏆</div>
+      <h2 id="d-title"></h2>
+      <p id="d-msg"></p>
+      <div class="stats" id="d-stats"></div>
+      <button class="btn btn-gold" onclick="salirLector()">VOLVER A LA BIBLIOTECA</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ═══════════════ HELPERS DE DATOS ═══════════════ */
+const T=(t,c,k,q,a)=>({t,c,k,q,a});            // tarjeta de conocimiento
+const L=(t,p,f,e,n)=>({t,p,f,e,n});            // tarjeta de idioma
+
+/* ═══════════════ BIBLIOTECA NZT-LEXICON ═══════════════ */
+const LIBROS=[
+/* ── CIENCIAS ── */
+{id:'fisica',cat:'Ciencias',ic:'⚛',ti:'Física',fu:'Sears & Zemansky',cards:[
+ T('Leyes de Newton','1ª Inercia: todo cuerpo persiste en su estado salvo fuerza neta. 2ª F=ma: la fuerza neta produce aceleración proporcional. 3ª Acción-reacción: fuerzas siempre en pares sobre cuerpos distintos.','La fuerza NO mantiene el movimiento: lo CAMBIA. Un objeto sin fuerza neta sigue a velocidad constante.','¿Por qué un pasajero sale despedido hacia adelante al frenar?','Inercia (1ª ley): su cuerpo tiende a mantener la velocidad que llevaba; el auto frenó, él no.'),
+ T('Conservación de la energía','La energía no se crea ni se destruye: se transforma. Cinética Ec=½mv²; potencial gravitatoria Ep=mgh. En sistemas sin fricción, Ec+Ep=constante.','La energía es la moneda del universo: solo cambia de forma, nunca desaparece.','Una pelota cae desde 20 m. ¿Velocidad al llegar al suelo (sin aire)?','v=√(2gh)=√(2·9.8·20)≈19.8 m/s. Toda Ep se convirtió en Ec.'),
+ T('Termodinámica','1ª ley: conservación de energía (ΔU=Q−W). 2ª ley: la entropía del universo siempre crece; el calor fluye de caliente a frío espontáneamente. 3ª: el cero absoluto es inalcanzable.','La entropía (desorden) es la flecha del tiempo: por eso recuerdas el pasado y no el futuro.','¿Por qué una nevera necesita electricidad para enfriar?','2ª ley: mover calor de frío a caliente NO es espontáneo; requiere trabajo externo.'),
+ T('Mecánica cuántica','La energía está cuantizada: E=hf (Planck). Dualidad onda-partícula: el electrón se comporta como ambas. Incertidumbre de Heisenberg: Δx·Δp≥ħ/2; no puedes conocer posición y momento con precisión arbitraria.','No es ignorancia nuestra: la naturaleza no define valores exactos hasta la medición.','¿Qué implica E=hf para la luz?','La luz llega en paquetes (fotones); más frecuencia = más energía por paquete, no más intensidad.'),
+ T('Relatividad','E=mc²: masa y energía son equivalentes. El tiempo se dilata con la velocidad y la gravedad. c (300,000 km/s) es el límite causal del universo.','Tu GPS corrige relatividad a diario: sin Einstein, fallaría ~10 km por día.','¿Por qué nada con masa alcanza c?','Su masa relativista crecería infinitamente: requeriría energía infinita.')
+]},
+{id:'quimica',cat:'Ciencias',ic:'⚗',ti:'Química',fu:'Chang · Brown-LeMay',cards:[
+ T('El átomo','Protones (+) y neutrones en el núcleo; electrones (−) en orbitales. El número atómico (protones) define el elemento; los isótopos varían en neutrones.','El elemento lo define el PROTÓN: cambiar protones = cambiar de elemento (alquimia nuclear).','¿Qué distingue al carbono-12 del carbono-14?','El número de neutrones (6 vs 8). Mismos protones = mismo elemento, distinto isótopo.'),
+ T('Enlaces químicos','Iónico: transferencia de electrones (metal+no metal, NaCl). Covalente: compartir pares (H₂O, CO₂). Metálico: mar de electrones deslocalizados (conductividad).','Iónico = robar · Covalente = compartir · Metálico = comunidad.','¿Por qué la sal sólida no conduce pero disuelta sí?','En sólido los iones están fijos; disueltos se mueven libremente y transportan carga.'),
+ T('Estequiometría y el mol','1 mol = 6.022×10²³ partículas (Avogadro). Balancear ecuaciones conserva la masa: átomos que entran = átomos que salen. Masa molar (g/mol) conecta el mundo visible con el atómico.','El mol es la "docena" del químico: 6.022×10²³.','¿Cuántos moles hay en 36 g de agua (M=18 g/mol)?','n=m/M=36/18=2 moles.'),
+ T('Ácidos y bases','pH=−log[H⁺]. Escala 0-14: <7 ácido, 7 neutro, >7 básico. Cada unidad de pH = factor 10 en concentración. Ácido dona protones (Brønsted), base los acepta.','pH 3 es CIEN veces más ácido que pH 5 (10²).','¿Por qué el jugo gástrico (pH 1-2) no destruye el estómago?','Moco protector + bicarbonato neutralizan; la barrera se renueva constantemente.'),
+ T('Química orgánica','El carbono forma 4 enlaces estables: cadenas, anillos, ramificaciones. Los grupos funcionales (−OH alcohol, −COOH ácido, −NH₂ amina) definen la reactividad.','El carbono es el LEGO de la vida: 4 conexiones = complejidad infinita.','¿Qué grupo funcional convierte etano en etanol?','El hidroxilo −OH: etano C₂H₆ → etanol C₂H₅OH.')
+]},
+{id:'biologia',cat:'Ciencias',ic:'🧬',ti:'Biología',fu:'Campbell–Reece',cards:[
+ T('La célula','Unidad mínima de vida. Procariota (bacterias): sin núcleo. Eucariota: núcleo y organelos. Mitocondria = central de ATP; ribosoma = fábrica de proteínas; membrana = frontera selectiva.','Toda célula viene de otra célula (Virchow). No hay generación espontánea.','¿Por qué las mitocondrias tienen su propio ADN?','Endosimbiosis (Margulis): fueron bacterias libres absorbidas hace ~1.5 mil millones de años.'),
+ T('Dogma central','ADN → (transcripción) → ARN → (traducción) → Proteína. El código genético se lee en codones de 3 bases; 64 codones para 20 aminoácidos. Los genes son recetas, no destinos.','3 letras = 1 aminoácido. El ribosoma es el lector; el ARNm es el mensaje.','Si un gen tiene 300 bases codificantes, ¿cuántos aminoácidos produce su proteína?','~100 (300/3), menos el codón de parada.'),
+ T('Genética','Mendel: alelos dominantes y recesivos; segregación independiente. La meiosis mezcla el material genético (crossing-over). Las mutaciones son la materia prima de la variación.','Dos portadores sanos (Aa × Aa) pueden tener un hijo afectado (aa): 25%.','¿Por qué los hijos no son clones de sus padres?','Meiosis + recombinación + fecundación aleatoria: ~70 billones de combinaciones posibles.'),
+ T('Evolución','Selección natural: variación + herencia + presión ambiental = cambio de frecuencias génicas. No sobrevive "el más fuerte" sino el que deja más descendencia fértil en ESE ambiente.','La evolución no tiene meta ni dirección: es edición estadística, no diseño.','¿Por qué las bacterias se vuelven resistentes a antibióticos?','Selección en acción: las resistentes sobreviven al fármaco y se reproducen sin competencia.'),
+ T('Microbiología','Bacterias: células vivas, metabolismo propio, se matan con antibióticos. Virus: material genético + cápside, necesitan célula huésped; los antibióticos NO los tocan.','Antibiótico contra virus = cero efecto + resistencia bacteriana de regalo.','¿Por qué una gripe no se cura con amoxicilina?','La gripe es viral: no tiene metabolismo ni pared celular que el antibiótico ataque.')
+]},
+{id:'medicina',cat:'Ciencias',ic:'✚',ti:'Medicina',fu:'Guyton & Hall',cards:[
+ T('Homeostasis','El cuerpo mantiene constantes su medio interno (temperatura, pH, glucosa, osmolaridad) mediante retroalimentación negativa: el sensor detecta desvío → el centro ordena → el efector corrige.','La retroalimentación negativa es el termostato de la vida.','¿Cómo responde el cuerpo a una hemorragia?','Barorreceptores detectan caída de PA → taquicardia + vasoconstricción + sed + retención de agua.')
+ ,
+ T('Sistema cardiovascular','Gasto cardíaco = frecuencia cardíaca × volumen sistólico (~5 L/min en reposo). Presión arterial = gasto cardíaco × resistencia periférica. El corazón es dos bombas en serie.','PA = GC × RFP: la hipertensión puede venir de exceso de volumen o de vasos estrechos.','¿Por qué el ejercicio baja la PA a largo plazo?','Mejora la función endotelial (vasodilatación) y reduce la resistencia periférica crónica.'),
+ T('Neurofisiología','La neurona dispara potenciales de acción todo-o-nada (~ −55 mV umbral). La sinapsis libera neurotransmisores: glutamato (excita), GABA (inhibe), dopamina (motivación/aprendizaje).','La dopamina no es "placer": es señal de predicción de recompensa y aprendizaje.','¿Por qué las drogas adictivas secuestran el cerebro?','Inundan dopamina artificialmente; el sistema reduce receptores y la vida normal ya no "premia".'),
+ T('Farmacología','Farmacocinética = lo que el cuerpo hace al fármaco (ADME: Absorción, Distribución, Metabolismo, Excreción). Farmacodinamia = lo que el fármaco hace al cuerpo (receptores, efecto).','ADME: el viaje del fármaco. La dosis hace el veneno (Paracelso).','¿Por qué un fármaco oral tarda más que uno intravenoso?','Debe absorberse en el intestino y pasar el filtro hepático (primer paso) antes de circular.'),
+ T('Sistema inmune','Innato: rápido, inespecífico (piel, macrófagos, inflamación). Adaptativo: lento pero específico y con MEMORIA (linfocitos B y T). Las vacunas entrenan la memoria sin la enfermedad.','La vacuna es un simulacro: el sistema guarda el retrato del enemigo.','¿Por qué la segunda exposición a un virus es más leve?','Células de memoria responden en horas, no en días: anticuerpos listos antes del pico viral.')
+]},
+/* ── COSMOS Y MENTE ── */
+{id:'astronomia',cat:'Cosmos y Mente',ic:'✦',ti:'Astronomía y Astrofísica',fu:'Carroll & Ostlie',cards:[
+ T('Leyes de Kepler','1ª: órbitas elípticas con el Sol en un foco. 2ª: áreas iguales en tiempos iguales (más rápido cerca del Sol). 3ª: T²∝a³ (período al cuadrado ∝ semieje al cubo).','Los planetas "corren" cerca del Sol y "pasean" lejos: conservación del momento angular.','Si un planeta está 4 veces más lejos que la Tierra, ¿su período?','T=√(4³)=√64=8 años.'),
+ T('Vida de las estrellas','Fusión H→He sostiene la estrella contra su gravedad. La masa decide el destino: <8 masas solares → enana blanca; mayor → supernova → estrella de neutrones o agujero negro.','Somos polvo de estrellas: el carbono de tu ADN se forjó en un núcleo estelar.','¿Por qué el Sol no explota ni colapsa?','Equilibrio hidrostático: presión de radiación hacia afuera = gravedad hacia adentro.'),
+ T('Cosmología','El universo se expande (Hubble: v=H₀·d). El fondo cósmico de microondas (2.7 K) es el eco del Big Bang hace 13.8 mil millones de años. La expansión se acelera (energía oscura).','Las galaxias lejanas no "huyen": el espacio entre ellas se estira.','¿Qué vemos al mirar una galaxia a 1000 millones de años luz?','El pasado: su luz viajó 1000 millones de años. Mirar lejos = mirar atrás.')
+]},
+{id:'filosofia',cat:'Cosmos y Mente',ic:'🦉',ti:'Filosofía',fu:'Bertrand Russell',cards:[
+ T('Sócrates','"Solo sé que no sé nada." La mayéutica: enseñar preguntando, no afirmando; el alumno pare sus propias ideas. La vida no examinada no merece ser vivida.','La pregunta correcta vale más que diez respuestas memorizadas.','¿Cómo aplicas la mayéutica hoy?','Ante una creencia propia, pregunta: ¿qué evidencia la sostiene? ¿qué la refutaría?'),
+ T('Platón','Alegoría de la caverna: confundimos sombras con realidad. El mundo sensible es copia del mundo de las Ideas (formas perfectas). Conocer es recordar (anámnesis).','Salir de la caverna duele: la luz de la verdad incomoda antes de liberar.','¿Cuál es tu caverna moderna?','El feed de redes: sombras algorítmicas que confundes con el mundo real.'),
+ T('Aristóteles','La virtud es el término medio entre extremos (valentía entre cobardía y temeridad). "Somos lo que hacemos repetidamente: la excelencia es hábito, no acto."','La ética aristotélica es gimnasia del carácter: se entrena a diario.','¿Cuál es el término medio de la ambición?','Entre la apatía (defecto) y la codicia (exceso): el propósito con templanza.'),
+ T('Descartes','Duda metódica: dudar de todo hasta hallar lo indudable. "Pienso, luego existo" (cogito): puedo dudar de todo menos de que estoy dudando.','El cogito es la primera certeza: el sujeto que duda existe necesariamente.','¿Por qué "pienso luego existo" resiste cualquier escepticismo?','Porque negarlo requiere pensarlo: la duda se autoconfirma.'),
+ T('Kant','Imperativo categórico: actúa solo según la máxima que puedas querer como ley universal. Trata a las personas como fines, nunca solo como medios.','Antes de actuar pregunta: ¿qué pasaría si TODOS hicieran esto?','¿Por qué mentir falla el test kantiano?','Universalizada, la mentira destruye la confianza que la hace útil: se autocontradice.')
+]},
+{id:'psicologia',cat:'Cosmos y Mente',ic:'ψ',ti:'Psicología',fu:'Sternberg · Kandel',cards:[
+ T('Sistema 1 y Sistema 2','Kahneman: Sistema 1 = rápido, automático, emocional (reconocer caras). Sistema 2 = lento, deliberado, costoso (calcular 17×24). La mayoría de decisiones las toma el 1 y el 2 las racionaliza.','Tu cerebro es un abogado del Sistema 1: cree que decide cuando solo justifica.','¿Cómo activas el Sistema 2 al decidir?','Pausa obligatoria, escribe pros/contras, pregunta: ¿qué evidencia cambiaría mi opinión?'),
+ T('Condicionamiento','Clásico (Pavlov): asociación estímulo-respuesta (campana→salivación). Operante (Skinner): la conducta se moldea por consecuencias (refuerzo/castigo). El refuerzo variable es el más adictivo.','Las redes sociales son máquinas Skinner: recompensa variable = scroll infinito.','¿Por qué el refuerzo intermitente engancha más que el fijo?','La incertidumbre maximiza la dopamina predictiva: "quizás esta vez" mantiene la conducta.'),
+ T('Psicoanálisis','Freud: inconsciente como depósito de deseos reprimidos; ello (impulso), yo (realidad), superyó (moral). Mecanismos de defensa: proyección, negación, sublimación.','Lo que niegas en ti, lo proyectas en otros.','¿Qué es la sublimación?','Canalizar impulsos conflictivos hacia fines valiosos: arte, deporte, trabajo creador.'),
+ T('Neuroplasticidad','El cerebro se recablea con la experiencia. Ley de Hebb: "neuronas que disparan juntas, se conectan juntas" (LTP). La repetición espaciada y el esfuerzo fortalecen sinapsis.','Tu cerebro a los 40 no es el de los 20: es el que has entrenado.','¿Por qué estudiar con esfuerzo recuerda mejor que releer fácil?','El esfuerzo de recuperación induce LTP; la fluidez de relectura es ilusión de competencia.'),
+ T('Hábitos','Bucle: señal → rutina → recompensa. Para cambiar un hábito, conserva señal y recompensa, sustituye la rutina. La identidad ("soy lector") sostiene más que la meta ("leer 20 libros").','No te elevas al nivel de tus metas: caes al nivel de tus sistemas.','¿Cómo instalarías el hábito de estudio NZT?','Señal fija (café matutino) → rutina (10 tarjetas) → recompensa (progreso visible). 21-66 días.')
+]},
+/* ── LEYES Y CONTEXTO VE ── */
+{id:'derecho_ve',cat:'Leyes y Contexto VE',ic:'⚖',ti:'Derecho Venezolano',fu:'CRBV · Anzola · Muci-Abraham',cards:[
+ T('Constitución de 1999','Estructura dogmática (derechos y garantías) + orgánica (organización del poder). Art. 7: supremacía constitucional — ninguna norma puede contradecirla. Art. 23: tratados de DDHH con jerarquía constitucional.','La Constitución no es un documento político: es norma jurídica directamente aplicable.','¿Qué significa jerarquía constitucional de tratados de DDHH (art. 23)?','Que prevalecen incluso sobre leyes internas si son más favorables a la persona.'),
+ T('Derechos fundamentales','Art. 43: derecho a la vida (invulnerable, sin pena de muerte). Art. 46: integridad personal. Art. 49: debido proceso (presunción de inocencia, defensa, juez natural). Art. 27: amparo constitucional.','El debido proceso es el escudo del ciudadano frente al poder.','¿Ante qué sirve el amparo (art. 27)?','Acción breve y sumaria contra violaciones de derechos constitucionales por acción u omisión.'),
+ T('Los cinco poderes','Ejecutivo (Presidente), Legislativo (Asamblea Nacional), Judicial (TSJ), Ciudadano (Fiscalía, Defensoría, Contraloría) y Electoral (CNE). La separación busca equilibrio y control.','El Poder Ciudadano es la innovación de 1999: ética pública como rama autónoma.','¿Qué órgano ejerce la acción penal?','El Ministerio Público (Fiscalía), parte del Poder Ciudadano.'),
+ T('Derecho civil','Capacidad jurídica (goce y ejercicio). Obligaciones: vínculo jurídico de dar, hacer o no hacer. Contrato = consentimiento + objeto + causa (art. 1.141 CC). La responsabilidad civil repara el daño.','El contrato es ley entre las partes (pacta sunt servanda), con límites de orden público.','¿Cuáles son los tres elementos esenciales del contrato?','Consentimiento, objeto posible y lícito, y causa lícita (art. 1.141 CC).'),
+ T('Derecho penal','Nullum crimen, nulla poena sine lege: no hay delito ni pena sin ley previa. Presunción de inocencia. Tipicidad, antijuridicidad y culpabilidad estructuran el delito.','El derecho penal es la última ratio: solo cuando otras ramas fallan.','¿Por qué una ley penal no puede aplicarse retroactivamente?','Legalidad (art. 49.6 CRBV): salvo cuando beneficie al reo (retroactividad benigna).')
+]},
+{id:'politica_ve',cat:'Leyes y Contexto VE',ic:'◈',ti:'Política de Venezuela',fu:'Manuel Caballero',cards:[
+ T('Pacto de Punto Fijo (1958)','Tras la dictadura de Pérez Jiménez, AD y COPEI acuerdan alternancia y respeto a resultados. Dio 40 años de estabilidad electoral, pero excluyó a la izquierda y se degradó en clientelismo.','La estabilidad sin inclusión siembra la crisis siguiente.','¿Qué debilidad estructural tenía Punto Fijo?','Exclusión de actores y reparto clientelar del Estado petrolero.')
+ ,
+ T('El Caracazo (1989)','Estallido social contra el paquete neoliberal de CAP II: saqueos y represión con cientos de muertos. Quiebre de legitimidad del sistema puntofijista que abrió la década de crisis (golpes de 1992).','Cuando el contrato social se rompe, la calle escribe la historia.','¿Por qué el Caracazo es bisagra histórica?','Delegitimó el sistema de partidos y preparó el terreno para 1998.')
+ ,
+ T('1999: refundación','Chávez gana en 1998; Asamblea Constituyente y nueva Constitución en 1999. Polarización creciente: golpe de abril 2002, paro petrolero 2002-03, referéndum revocatorio 2004.','Toda refundación institucional redefine quién tiene el poder de decidir.','¿Qué cambió institucionalmente en 1999?','Cinco poderes, reelección, referéndums, Poder Ciudadano, nuevo nombre del país.')
+ ,
+ T('Crisis contemporánea','Caballero analiza el choque entre democracia representativa y democracia participativa, el rentismo petrolero y la erosión de la separación de poderes. La política venezolana se lee desde el petróleo y la institución militar.','Sin renta petrolera diversificada, la política se vuelve reparto de escasez.','¿Cuál es la tesis central de Caballero sobre la crisis?','La crisis no es solo económica: es de legitimidad institucional y de cultura política.')
+]},
+/* ── PROGRAMACIÓN ── */
+{id:'python_basico',cat:'Programación',ic:'»',ti:'Python Básico',fu:'Matthes · Crash Course',cards:[
+ T('Tipos y variables','Python es dinámico: x=5 (int), x="hola" (str), x=3.14 (float), x=True (bool). type() revela el tipo. Las listas [] son mutables; las tuplas () inmutables; los dict {} guardan pares clave-valor.','En Python todo es objeto: hasta los números y las funciones.','¿Qué imprime: print(type([1,2]))?','<class \'list\'> — lista mutable.'),
+ T('Control de flujo','if/elif/else decide; for itera secuencias; while repite mientras condición. La indentación (4 espacios) ES la sintaxis: no hay llaves. break sale del bucle; continue salta a la siguiente vuelta.','La indentación no es estilo: es estructura obligatoria.','¿Cuántas veces imprime: for i in range(3): print(i)?','3 veces: 0, 1, 2 (range excluye el final).'),
+ T('Funciones','def saludar(nombre): return f"Hola {nombre}". Parámetros con default, *args (tupla), **kwargs (dict). Las funciones son ciudadanos de primera clase: se asignan y pasan como valores.','Una función que no retorna nada devuelve None implícitamente.','¿Qué retorna def f(): pass al llamarse?','None.'),
+ T('Strings y f-strings','f"Hola {nombre.upper()}" interpola expresiones. Slicing: s[0:3], s[::-1] invierte. Métodos clave: split(), join(), strip(), replace(). Los strings son inmutables: cada "cambio" crea uno nuevo.','s[::-1] es el reverso elegante de Python.','¿Cómo inviertes "NZT"?','"NZT"[::-1] → "TZN".')
+]},
+{id:'python_medio',cat:'Programación',ic:'»»',ti:'Python Medio',fu:'Matthes · POO y archivos',cards:[
+ T('POO','class Perro: def __init__(self,nombre): self.nombre=nombre. Herencia: class Pastor(Perro). super() llama al padre. self es la instancia; __init__ es el constructor.','La clase es el plano; la instancia es la casa construida.','¿Qué hace self en un método?','Referencia a la instancia concreta que ejecuta el método.')
+ ,
+ T('Decoradores','@decorador envuelve una función: añade comportamiento sin tocar su código. def timer(f): def w(*a,**k): ...; return w. Es azúcar de w=decorador(w).','Un decorador es una función que fabrica funciones mejoradas.','¿Qué imprime @cache sobre una función recursiva?','Acelera dramáticamente: memoiza resultados ya calculados (fibonacci de exponencial a lineal).')
+ ,
+ T('Generadores','def cuenta(): yield 1; yield 2. yield pausa y entrega; next() reanuda. Generan bajo demanda: memoria O(1) para secuencias infinitas. (x*x for x in range(10)) es expresión generadora.','yield = pausa con memoria; return = fin sin retorno al punto.','¿Por qué un generador de 10⁹ números no agota la RAM?','Produce uno a la vez; nunca materializa la secuencia completa.')
+ ,
+ T('Archivos y contexto','with open("datos.txt") as f: texto=f.read(). El gestor de contexto cierra el archivo aunque haya excepción. Modos: r, w, a, b. json.load/dump serializa estructuras.','with = garantía de limpieza: el archivo se cierra pase lo que pase.','¿Qué ventaja tiene with open sobre open+close manual?','Cierre automático incluso ante excepciones: sin fugas de recursos.')
+]},
+{id:'python_avanzado',cat:'Programación',ic:'»»»',ti:'Python Avanzado',fu:'Ramalho · Fluent Python',cards:[
+ T('El GIL y concurrencia','El GIL permite un solo hilo ejecutando bytecode a la vez. threading sirve para I/O (esperas de red/disco); multiprocessing para CPU (paralelismo real). asyncio: concurrencia cooperativa en un hilo.','CPU-bound → procesos; I/O-bound → hilos o asyncio.','¿Por qué 4 hilos no aceleran un cálculo puro en Python?','El GIL serializa el bytecode: los hilos se turnan, no paralelizan CPU.')
+ ,
+ T('Metaprogramación','type(nombre, bases, dict) crea clases en runtime. Las metaclases controlan la creación de clases. __init_subclass__ y decoradores de clase logran el 90% sin metaclases.','El código que escribe código: las clases también son objetos.','¿Qué es type en Python además de función de consulta?','La metaclase por defecto: type("X",(),{}) fabrica una clase nueva.')
+ ,
+ T('Memoria y __slots__','CPython cuenta referencias + recolector de ciclos. __slots__ elimina el __dict__ por instancia: menos RAM, atributos fijos. sys.getsizeof mide; gc gestiona ciclos.','Millones de objetos pequeños: __slots__ puede reducir RAM 40-60%.','¿Qué pierdes al usar __slots__?','Flexibilidad: no puedes añadir atributos nuevos en runtime ni tener __dict__.')
+ ,
+ T('Protocolos dunder','__len__, __getitem__, __iter__ hacen tu objeto "pythonico": len(obj), obj[i], for x in obj. El duck typing funciona por protocolos, no por herencia.','No preguntes el tipo: pregunta qué sabe hacer (protocolos).','¿Qué dunder permite for x in mi_objeto?','__iter__ (o __getitem__ como fallback).')
+]},
+/* ── MATEMÁTICAS ── */
+{id:'algebra',cat:'Matemáticas',ic:'𝕄',ti:'Álgebra Lineal',fu:'Strang (MIT)',cards:[
+ T('Ax = b','Un sistema lineal es una combinación de columnas: Ax pregunta "¿qué mezcla de columnas de A produce b?". Tiene solución ⟺ b está en el espacio columna de A.','Strang: mira las matrices por COLUMNAS, no por filas.','¿Cuándo Ax=b no tiene solución?','Cuando b sale del espacio columna: más restricciones que grados de libertad.')
+ ,
+ T('Espacios vectoriales','Base = conjunto mínimo que genera todo el espacio (independiente + generador). Dimensión = tamaño de la base. Rango + nulidad = nº columnas (teorema fundamental).','La dimensión cuenta los grados de libertad reales del sistema.','Si A es 4×6 de rango 3, ¿nulidad?','6−3=3: tres direcciones que A aplasta a cero.')
+ ,
+ T('Autovalores y autovectores','Av=λv: direcciones que la transformación solo estira (λ>1), encoge (λ<1) o invierte (λ<0). Diagonalizar = encontrar el sistema de coordenadas donde A es simple.','Los autovectores son los "ejes naturales" de la transformación.','¿Por qué Google PageRank usa autovectores?','La web es una matriz; el autovector dominante da la importancia estable de cada página.')
+ ,
+ T('Proyecciones y mínimos cuadrados','Cuando Ax=b no tiene solución, busca la más cercana: AᵀAx̂=Aᵀb. Proyectar b sobre el espacio columna minimiza el error. Es la base de la regresión lineal.','Mínimos cuadrados = la sombra de b sobre lo alcanzable.','¿Qué minimiza la regresión lineal?','La suma de cuadrados de los residuos: distancia euclidiana al ajuste.')
+]},
+{id:'calc_dif',cat:'Matemáticas',ic:'∂',ti:'Cálculo Diferencial',fu:'Stewart',cards:[
+ T('El límite','lim x→a f(x)=L: f se acerca a L cuando x se acerca a a (sin importar f(a)). Continuidad = límite existe + f(a) existe + coinciden.','El límite describe la TENDENCIA, no el valor en el punto.','¿lim x→0 (sen x)/x?','1. El límite fundamental trigonométrico (radianes).')
+ ,
+ T('La derivada','f′(x)=lim h→0 [f(x+h)−f(x)]/h: razón de cambio instantánea, pendiente de la tangente. Posición→velocidad→aceleración: cada derivada es un nivel.','Derivar = preguntar "¿qué tan rápido cambia esto AHORA?"','Si f(x)=x³, ¿f′(2)?','f′=3x² → 3·4=12.')
+ ,
+ T('Reglas de derivación','Potencia: (xⁿ)′=nxⁿ⁻¹. Producto: (uv)′=u′v+uv′. Cadena: (f(g))′=f′(g)·g′. La cadena es la regla más usada del cálculo real.','La cadena: deriva la capa externa, multiplica por la derivada de la interna.','¿d/dx sen(x²)?','cos(x²)·2x (cadena).')
+ ,
+ T('Optimización','Máximos y mínimos en puntos críticos: f′=0 o no existe. Segunda derivada: f″>0 mínimo, f″<0 máximo. Problemas reales: modela → deriva → iguala a cero → verifica.','Todo problema de "máximo beneficio / mínimo costo" es f′=0.','¿Por qué f′=0 no garantiza máximo?','Puede ser mínimo o silla: verifica con f″ o signo de f′ alrededor.')
+]},
+{id:'calc_int',cat:'Matemáticas',ic:'∫',ti:'Cálculo Integral',fu:'Stewart',cards:[
+ T('La integral como acumulación','∫f dx suma infinitos productos f(x)·dx: área bajo la curva, distancia desde velocidad, trabajo desde fuerza. La integral es la máquina de acumular.','Derivar descompone el cambio; integrar lo acumula.','Si v(t)=3t², ¿distancia de t=0 a t=2?','∫₀²3t²dt = t³|₀² = 8.')
+ ,
+ T('Teorema Fundamental del Cálculo','∫ₐᵇ f(x)dx = F(b)−F(a), donde F′=f. Derivar e integrar son operaciones inversas. El TFC une las dos mitades del cálculo en un puente.','Newton y Leibniz descubrieron que acumular y derivar se deshacen mutuamente.','¿∫₀¹ 2x dx?','F=x² → 1−0=1.')
+ ,
+ T('Técnicas de integración','Sustitución: cadena inversa (u=g(x)). Por partes: ∫u dv = uv−∫v du (producto inverso). Fracciones parciales para racionales. Elegir técnica = reconocer la estructura.','Integrar es detective: busca qué regla de derivación produjo ese integrando.','¿∫x·eˣ dx?','Por partes: x·eˣ − eˣ + C.')
+ ,
+ T('Aplicaciones','Área entre curvas ∫(f−g). Volumen de revolución: discos π∫f², capas 2π∫x·f. Longitud de arco ∫√(1+f′²). Valor promedio = (1/(b−a))∫f.','Toda magnitud acumulada en el mundo físico es una integral disfrazada.','¿Volumen al girar y=x (0≤x≤1) alrededor del eje x?','Discos: π∫₀¹x²dx = π/3 (un cono).')
+]},
+{id:'funciones',cat:'Matemáticas',ic:'ƒ',ti:'Funciones y Dependencia',fu:'Stewart · Modelado',cards:[
+ T('Concepto de función','f: A→B asigna a cada entrada EXACTAMENTE una salida. Dominio = entradas válidas; rango = salidas alcanzadas. Prueba de la recta vertical: una gráfica es función si ninguna vertical la corta dos veces.','Una función es una máquina determinista: misma entrada, misma salida.','¿Por qué x²+y²=1 no define y como función de x?','Para x=0 hay dos y (±1): viola unicidad.')
+ ,
+ T('Inyectiva, sobreyectiva, biyectiva','Inyectiva: salidas distintas para entradas distintas (recta horizontal). Sobreyectiva: cubre todo el codominio. Biyectiva: ambas ⟺ tiene inversa.','Solo lo biyectivo se puede deshacer: la inversa exige unicidad en ambas direcciones.','¿Por qué f(x)=x² no tiene inversa en ℝ?','No es inyectiva: f(2)=f(−2). Restringida a x≥0 sí la tiene (√x).')
+ ,
+ T('Modelado','Lineal y=mx+b (tasa constante); exponencial y=a·bˣ (crecimiento proporcional al tamaño); logística (crecimiento con techo). Elegir modelo = entender el mecanismo del fenómeno.','El crecimiento exponencial engaña: parece lento hasta que explota.','¿Qué modelo describe una epidemia初期 con población finita?','Logístico: exponencial al inicio, saturación al final.')
+]},
+{id:'trigonometria',cat:'Matemáticas',ic:'∿',ti:'Trigonometría',fu:'Identidades · Fourier',cards:[
+ T('Círculo unitario','sen θ = y, cos θ = x en el círculo de radio 1. Radianes: π rad = 180°. sen y cos oscilan entre −1 y 1 con período 2π.','El círculo unitario convierte ángulos en coordenadas: trigonometría es geometría girada.','¿sen(π/6) y cos(π/3)?','Ambos 1/2: ángulos complementarios intercambian sen y cos.')
+ ,
+ T('Identidades fundamentales','sen²θ+cos²θ=1 (Pitágoras en el círculo). sen(a±b)=sen a cos b ± cos a sen b. cos 2θ=cos²θ−sen²θ. Las identidades son el álgebra de las ondas.','sen²+cos²=1 es Pitágoras disfrazado: x²+y²=1.','Simplifica (1−cos²θ)/sen θ.','sen²θ/sen θ = sen θ.')
+ ,
+ T('Series de Fourier','Toda señal periódica = suma de senos y cosenos de frecuencias múltiples. Es el prisma del sonido: descompone cualquier onda en sus ingredientes puros.','Fourier: cualquier melodía es una receta de ondas puras.','¿Por qué tu oído distingue instrumentos con la misma nota?','Diferentes coeficientes de Fourier: mismos fundamentales, distintos armónicos.')
+]},
+{id:'geometria',cat:'Matemáticas',ic:'⬢',ti:'Geometría Espacial',fu:'Stewart · ℝ³',cards:[
+ T('Vectores en ℝ³','v=(x,y,z): dirección + magnitud. Norma ‖v‖=√(x²+y²+z²). Producto punto u·v=‖u‖‖v‖cos θ (mide alineación); producto cruz u×v ⊥ ambos (mide área del paralelogramo).','Punto = cuánto apuntan juntos; cruz = cuánto giran entre sí.','¿Qué significa u·v=0?','Perpendicularidad: cos 90°=0.')
+ ,
+ T('Planos y rectas','Plano: n·(r−r₀)=0 con normal n. Recta: r=r₀+tv. Distancia punto-plano = |n·(P−r₀)|/‖n‖. La normal define la orientación del plano.','Un plano es un punto + una dirección prohibida (la normal).','¿Normal del plano 2x−3y+z=5?','n=(2,−3,1): los coeficientes SON la normal.')
+ ,
+ T('Volúmenes','Prisma/cilindro: base×altura. Pirámide/cono: ⅓ base×altura. Esfera: 4/3 πr³. Triple producto escalar |a·(b×c)| = volumen del paralelepípedo.','El ⅓ de conos y pirámides: tres conos llenan el cilindro equivalente.','¿Volumen de esfera radio 3?','4/3·π·27 = 36π ≈ 113.1.')
+]},
+{id:'logica',cat:'Matemáticas',ic:'⊨',ti:'Lógica y Razonamiento',fu:'Copi',cards:[
+ T('Tablas de verdad','p→q solo es falsa cuando p=V y q=F. ¬, ∧, ∨, →, ↔ se evalúan por filas. Tautología: verdadera en todas; contradicción: falsa en todas; contingencia: depende.','El condicional material no promete causalidad: solo prohíbe V→F.','¿(p∧q)→p es tautología?','Sí: si p∧q es V, p es V; si p∧q es F, el condicional es V por antecedente falso.')
+ ,
+ T('Modus ponens y tollens','Ponens: p→q, p ⊢ q. Tollens: p→q, ¬q ⊢ ¬p. Falacias formales: afirmar el consecuente (q ⊢ p ✗) y negar el antecedente (¬p ⊢ ¬q ✗).','Si llueve, el suelo se moja. Suelo mojado NO implica lluvia (manguera).','¿Qué falacia es "si estudias apruebas; aprobaste; luego estudiaste"?','Afirmación del consecuente: pudiste aprobar por suerte o copia.')
+ ,
+ T('Cuantificadores','∀x P(x): todos. ∃x P(x): existe al menos uno. Negar ∀ es ∃¬: "no todos son" = "existe uno que no". El orden de cuantificadores cambia el significado.','∀x∃y (cada x tiene su y) ≠ ∃y∀x (un y para todos).','¿Negación de "todos los cisnes son blancos"?','Existe al menos un cisne no blanco. Basta uno.')
+ ,
+ T('Silogismos y falacias','Silogismo categórico: 3 términos, medio distribuido al menos una vez. Falacias: medio no distribuido, término mayor/menor ilícito, cuatro términos.','Un término "distribuido" habla de TODA su clase.','¿Por qué "algunos A son B, algunos B son C ⊬ algunos A son C" falla?','El medio B nunca se distribuye: los "algunos" pueden ser subconjuntos disjuntos.')
+]},
+/* ── SEGURIDAD AERONÁUTICA ── */
+{id:'seguridad_aero',cat:'Seguridad Aeronáutica',ic:'✈',ti:'Seguridad Operacional OACI',fu:'Docs 9284·9683·9824·9859',cards:[
+ T('SMS: 4 componentes','1 Política y objetivos (compromiso directivo, cultura justa). 2 Gestión de riesgos (identificar peligros, evaluar, mitigar). 3 Garantía de seguridad (SPIs, auditorías). 4 Promoción (entrenamiento, comunicación).','El SMS no es un manual: es un sistema vivo de decisiones.','¿Qué componente contiene los SPIs?','Garantía de seguridad (Safety Assurance): mide si los controles funcionan.')
+ ,
+ T('Modelo SHELL','Software (procedimientos), Hardware (equipos), Environment (entorno), Liveware (humanos en el centro). Los accidentes nacen en las INTERFACES entre el humano y los demás componentes.','El error rara vez es del humano solo: es del desajuste humano-sistema.','Un manual ilegible que causa error, ¿qué interfaz SHELL es?','Liveware-Software (L-S): el soporte lógico falló al humano.')
+ ,
+ T('Queso suizo de Reason','Las defensas son capas con agujeros (fallas latentes). El accidente ocurre cuando los agujeros se alinean. Culpar solo al operador de primera línea ignora las fallas organizacionales que perforaron las capas.','Todo accidente es organizacional: el último error solo alineó los agujeros.','¿Qué es una falla latente?','Una decisión de diseño/gestión que permanece dormida hasta que se alinea con otras.')
+ ,
+ T('Dirty Dozen','12 factores que degradan el mantenimiento: fatiga, presión, complacencia, falta de comunicación, falta de conocimiento, falta de recursos, falta de asertividad, estrés, falta de conciencia, normas confusas, falta de trabajo en equipo, normas destructivas.','La tríada nocturna letal: fatiga + complacencia + presión.','¿Qué factor combate el "aquí siempre se hizo así"?','Complacencia: la experiencia sin verificación es terreno de error.')
+ ,
+ T('Cultura Justa','Error honesto reportado → aprendizaje, no sanción. Conducta de riesgo → coaching. Imprudencia deliberada → sanción. Sin cultura justa no hay reportes; sin reportes el SMS es ciego.','La organización que castiga el error honesto compra silencio y vende accidentes.','¿Un técnico que reporta su propio error debe ser sancionado?','No: se analiza la causa raíz sistémica. Sancionar el reporte honesto destruye el flujo de información.')
+ ,
+ T('PRE: tres fases','Inmediata: salvar vidas, activar COE. Gestión: asistencia familiar (Anexo 9), coordinación con investigación (Anexo 13), comunicación. Recuperación: continuidad del negocio, lecciones aprendidas, vuelta a la normalidad.','El PRE se entrena en paz para ejecutarse en caos: simulacro anual mínimo.','¿Primera prioridad estratégica del PRE?','Salvar vidas. Todo lo demás (evidencia, medios, notificaciones) es secundario.')
+]},
+/* ── ESTRATEGIA ── */
+{id:'sun-tzu',cat:'Estrategia',ic:'⚔',ti:'Sun Tzu · El Arte de la Guerra',fu:'Los 13 capítulos · s. V a.C.',cards:[
+ T('Cap. I — La evaluación','"La guerra es de vital importancia para el Estado; es el dominio de la vida o la muerte." Cinco factores: el Dao (propósito moral), el Cielo (tiempo/clima), la Tierra (terreno), el Mando (liderazgo), el Método (organización). Quien calcula más, vence.','Toda batalla se gana antes de librarse: en el cálculo previo.','¿Cuáles son los 5 factores de evaluación?','Dao, Cielo, Tierra, Mando, Método: propósito,时机, terreno, líder, sistema.')
+ ,
+ T('Cap. II — La dirección','"Nunca prolongues la guerra." La guerra larga agota el tesoro y el ánimo del pueblo. El general hábil busca la victoria rápida y se abastece del enemigo.','La velocidad es esencia: los proyectos eternos mueren de agotamiento, no de derrota.','¿Qué enseña este capítulo a un profesional?','Los objetivos largos sin victorias intermedias drenan la moral: divide y conquista.')
+ ,
+ T('Cap. III — Estrategia ofensiva','"Lo supremo no es ganar cien batallas, sino someter al enemigo sin luchar." "Conoce al enemigo y conócete a ti mismo: en cien batallas, jamás estarás en peligro."','La victoria perfecta no deja cicatrices: ganar sin combatir.','¿Qué significa "conócete a ti mismo" en estrategia?','Auditar tus debilidades reales antes que las del rival: la autoilusión es la primera derrota.')
+ ,
+ T('Cap. IV — Disposiciones','"Los invencibles se hacen a sí mismos; la vulnerabilidad es del enemigo." Primero hazte invencible, luego espera el error del rival. La victoria se puede conocer, no forzar.','No controlas la victoria: controlas no ser derrotado.','¿Cómo se aplica en finanzas personales?','Fondo de emergencia y bajo apalancamiento = invencibilidad; la oportunidad llega sola.')
+ ,
+ T('Cap. V — La energía','"En el combate directo se usa lo ortodoxo (zheng); para vencer, lo extraordinario (qi)." Las combinaciones de lo normal y lo sorpresivo son infinitas, como los colores de cinco pigmentos.','Lo ordinario sostiene; lo extraordinario decide.','¿Qué es qi en una negociación?','El movimiento inesperado: la concesión creativa que rompe el estancamiento.')
+ ,
+ T('Cap. VI — Puntos débiles y fuertes','"Aparece donde no puedan ir; ataca donde no estén defendidos." "Sé como el agua: evita las alturas y corre hacia los huecos." El que llega primero al campo espera descansado; el segundo llega agotado.','Nunca ataques la fortaleza: fluye hacia el vacío.','¿Qué enseña el agua sobre competencia?','No compitas donde el rival es fuerte: crea mercados donde no existe.')
+ ,
+ T('Cap. VII — Maniobras','"El camino más indirecto puede ser el más rápido." Engaña al rival con ventaja aparente para llegar antes. Pero maniobrar sin logística es suicidio: "un ejército sin provisiones perece".','La ruta obvia está defendida: la indirección calculada gana.','¿Por qué el atajo puede ser la trampa?','Porque todos lo ven: lo predecible está defendido.')
+ ,
+ T('Cap. VIII — Los nueve cambios','"No hay regla fija." El general que conoce las nueve variantes del terreno sabe adaptarse. Hay caminos que no se toman, ejércitos que no se atacan, ciudades que no se asedian.','La doctrina sin adaptación es dogma; el dogma pierde guerras.','¿Qué orden del soberano debe desobedecer el general?','La que contradice la realidad del campo: la obediencia ciega mata ejércitos.')
+ ,
+ T('Cap. IX — Marchas','Leer señales: pájaros que alzan vuelo = emboscada; polvo alto = carros; emisarios humildes que preparan = avance. El que se apoya en montañas y valles marcha con ventaja.','La información está en el entorno: observa lo que el enemigo no puede ocultar.','¿Qué señal delata una emboscada?','Pájaros que alzan vuelo de golpe: algo se mueve bajo la vegetación.')
+ ,
+ T('Cap. X — Terreno','Seis tipos: accesible, intrincado, indeciso, estrecho, escarpado, distante. "Conoce el terreno y conoce el clima: tu victoria será completa." El general que ignora el terreno lucha contra la geografía.','El terreno no es escenario: es un combatiente más.','¿Qué terreno conviene evitar?','El indeciso: donde ninguno gana por mover primero; fuerza la salida del rival.')
+ ,
+ T('Cap. XI — Las nueve clases de terreno','"Pon a tus tropas en terreno de muerte y lucharán por vivir." Cuando no hay retirada, el compromiso es total. La velocidad y la sorpresa explotan la falta de preparación del enemigo.','El compromiso sin retirada despierta capacidades dormidas.','¿Qué es "terreno de muerte" en un proyecto?','El punto sin retorno: quemar las naves concentra toda la energía en avanzar.')
+ ,
+ T('Cap. XII — Ataque por el fuego','Cinco objetivos del fuego: hombres, provisiones, carros, almacenes, rutas. El fuego requiere condiciones: clima seco, viento, material. "No lances un ataque por ira: la ira pasa, el Estado destruido no resucita."','Usa el entorno como arma; nunca decidas desde la emoción.','¿Por qué Sun Tzu prohíbe la guerra por ira?','La emoción es reversible; la destrucción no. Decidir en caliente es perder en frío.')
+ ,
+ T('Cap. XIII — El uso de espías','"La información previa no se obtiene de espíritus ni de analogías: se obtiene de hombres que conocen al enemigo." Cinco tipos de espías: locales, internos, dobles, muertos (desinformación), vivos (informantes).','Invertir en información es lo más barato y lo más rentable de la guerra.','¿Cuál es el espía más valioso?','El doble: el agente enemigo convertido alimenta al rival con tu verdad diseñada.')
+ ,
+ T('Síntesis NZT del Arte de la Guerra','1 Calcula antes. 2 Sé rápido. 3 Gana sin luchar. 4 Hazte invencible. 5 Sorprende. 6 Fluye al vacío. 7 Indirecto. 8 Adáptate. 9 Lee señales. 10 Conoce el terreno. 11 Comprométete. 12 Nunca por ira. 13 Información primero.','Sun Tzu no enseña a pelear: enseña a vencer sin necesitar pelear.','¿Cuál es la enseñanza maestra de los 13 capítulos?','La estrategia suprema es ganar antes de actuar: cálculo, información y autocontrol.')
+]},
+/* ── IDIOMAS ── */
+{id:'ingles',cat:'Idiomas',ic:'🇬🇧',ti:'Inglés',fu:'Pronunciación figurada + IPA',lang:'en-US',cards:[
+ L('Hello! How are you?','/həˈloʊ haʊ ɑːr juː/','JÉLOU! JÁU AR IÚ?','¡Hola! ¿Cómo estás?','La H inglesa es aire suave, como J española muy ligera.'),
+ L('Good morning. Good afternoon. Good evening.','/ɡʊd ˈmɔːrnɪŋ/','GUD MÓRNIN · GUD AFTER-NÚN · GUD ÍV-NIN','Buenos días. Buenas tardes. Buenas noches (al llegar).','Morning hasta mediodía; afternoon hasta ~18h; evening al llegar; night solo al despedirse/dormir.'),
+ L("My name is Richard. Nice to meet you.",'/maɪ neɪm ɪz ˈrɪtʃərd/','MAI NÉIM IS RÍCHARD. NÁIS TU MÍT IÚ','Me llamo Richard. Encantado de conocerte.','"Nice to meet you" al conocer; "Nice to see you" al reencontrar.'),
+ L('I am a lawyer. I work in Venezuela.','/aɪ æm ə ˈlɔːjər/','ÁI AM A LÓ-YER. ÁI WÉRK IN VENE-SUÉILA','Soy abogado. Trabajo en Venezuela.','Lawyer = LÓ-yer (2 sílabas). La W suena U suave.'),
+ L('Could you help me, please?','/kʊd juː hɛlp miː pliːz/','KUD IÚ JÉLP MI PLÍIS?','¿Podría ayudarme, por favor?','Could = KUD (la L es muda). Cortesía de nivel alto.'),
+ L("I don't understand. Could you repeat that, please?",'/aɪ doʊnt ˌʌndərˈstænd/','ÁI DÓUNT AN-DER-STÁND. KUD IÚ RI-PÍT DÁT PLÍIS?','No entiendo. ¿Podría repetir eso, por favor?','Frase de supervivencia #1. Repítela hasta que salga sin pensar.'),
+ L('How much does it cost?','/haʊ mʌtʃ dʌz ɪt kɔːst/','JÁU MACH DAS IT KOST?','¿Cuánto cuesta?','How = JÁU. Much = MACH. Cost = KOST (no "koste").'),
+ L('Where is the nearest hospital?','/wɛr ɪz ðə ˈnɪrəst ˈhɑːspɪtl/','WÉR IS DE NÍR-EST JÓS-PI-TAL?','¿Dónde está el hospital más cercano?','TH de "the": lengua entre dientes, vibración (ð).'),
+ L('I would like to book a room.','/aɪ wʊd laɪk tə bʊk ə ruːm/','ÁI WUD LÁIK TU BUK A RÚM','Me gustaría reservar una habitación.','Would like = fórmula educada de "quiero". Book = reservar Y libro.'),
+ L('What do you do for a living?','/wʌt də juː duː fər ə ˈlɪvɪŋ/','WÁT DU IÚ DU FOR A LÍ-VIN?','¿A qué te dedicas?','Pregunta clásica de conversación. Living = ganarse la vida.'),
+ L('Practice makes perfect.','/ˈpræktɪs meɪks ˈpɜːrfɪkt/','PRÁC-TIS MÉIKS PÉR-FECT','La práctica hace al maestro.','Tu mantra NZT: la repetición espaciada construye sinapsis.'),
+ L("I'm looking forward to seeing you again.",'/aɪm ˈlʊkɪŋ ˈfɔːrwərd tə ˈsiːɪŋ juː əˈɡɛn/','ÁIM LÚ-KIN FÓR-WARD TU SÍ-IN IÚ A-GUÉN','Espero con ganas verte de nuevo.','Despedida cálida profesional. Forward = FÓR-ward.')
+]},
+{id:'aleman',cat:'Idiomas',ic:'🇩🇪',ti:'Alemán',fu:'Pronunciación figurada',lang:'de-DE',cards:[
+ L('Hallo! Wie geht es Ihnen?','/haloː viː ɡeːt ɛs ˈiːnən/','JÁLO! VI GUÉIT ES Í-NEN?','¡Hola! ¿Cómo está usted?','Ihnen = usted (formal). Informal: Wie geht es dir? (DIAR).'),
+ L('Guten Morgen. Guten Tag. Guten Abend.','/ˈɡuːtn̩ ˈmɔʁɡn̩/','GÚ-TEN MÓR-GUEN · GÚ-TEN TAK · GÚ-TEN Á-BENT','Buenos días. Buenas tardes. Buenas noches (al llegar).','La G final suave suena casi K. Tag = TAK.'),
+ L('Ich heiße Richard. Freut mich.','/ɪç ˈhaɪsə/','IJ JÁI-SE RÍCHARD. FRÓIT MIJ','Me llamo Richard. Encantado.','Ich = IJ (como J suave alemana, no "ich" español). ß = ss.'),
+ L('Ich bin Anwalt.','/ɪç bɪn ˈanvalt/','IJ BIN ÁN-VALT','Soy abogado.','Anwalt = abogado. La W alemana suena V.'),
+ L('Können Sie mir helfen, bitte?','/ˈkœnən ziː miːɐ̯ ˈhɛlfn̩ ˈbɪtə/','KÉ-NEN SI MIR JÉL-FEN BÍ-TE?','¿Puede ayudarme, por favor?','Sie (mayúscula) = usted. Bitte = por favor Y de nada.'),
+ L('Ich verstehe nicht.','/ɪç fɛɐ̯ˈʃteːə nɪçt/','IJ FER-SHTÉ-E NIJT','No entiendo.','ST inicial suena SHT. Nicht = NIJT (J suave).'),
+ L('Wie viel kostet das?','/viː fiːl ˈkɔstət das/','VI FÍL KÓS-TET DAS?','¿Cuánto cuesta eso?','V alemana suena F: viel = FÍL.'),
+ L('Wo ist der Bahnhof?','/voː ɪst deːɐ̯ ˈbaːnhoːf/','VO IST DER BÁN-JOF?','¿Dónde está la estación de tren?','Bahnhof = estación. Bahn = tren/vía, Hof = patio.'),
+ L('Ich möchte einen Kaffee, bitte.','/ɪç ˈmœçtə ˈaɪnən ˈkafe/','IJ MÉJ-TE ÁI-NEN KÁ-FE BÍ-TE','Quisiera un café, por favor.','Möchte = quisiera (cortesía). ö = e con labios de o.'),
+ L('Danke schön. Auf Wiedersehen.','/ˈdaŋkə ʃøːn aʊf ˈviːdɐzeːən/','DÁN-KE SHÉN. ÁUF VÍ-DER-SE-JEN','Muchas gracias. Hasta la vista.','Wiedersehen = re-ver: Wieder (de nuevo) + sehen (ver).')
+]},
+{id:'chino',cat:'Idiomas',ic:'🇨🇳',ti:'Chino Mandarín',fu:'Pinyin + tonos',lang:'zh-CN',cards:[
+ L('你好','Nǐ hǎo (3er tono + 3er tono)','NI JÁO (ni baja-sube, jao baja-sube)','Hola','Tono 3: la voz baja y sube, como preguntar "¿eh?". Dos tonos 3 seguidos: el primero se vuelve 2º.'),
+ L('谢谢','Xièxie (4º + neutro)','SIÉ-SIE (sie cae seco)','Gracias','X suena entre S y SH, con lengua adelante. Respuesta: 不客气 bú kèqi (bu KE-chi).'),
+ L('早上好','Zǎoshang hǎo','TSÁO-SHANG JÁO','Buenos días','Z china = TS (como "tsunami"). 早 zǎo = temprano.'),
+ L('我叫理查德','Wǒ jiào Lǐchádé','UO CHIÁO LI-CHÁ-DE','Me llamo Richard','叫 jiào = llamarse. 理查德 es la transcripción oficial de Richard.'),
+ L('我是律师','Wǒ shì lǜshī','UO SHR LÜ-SHR','Soy abogado','Shì = ser. Lǜshī = abogado. ü = i con labios de u.'),
+ L('请帮帮我','Qǐng bāngbang wǒ','CHING BANG-BANG UO','Por favor, ayúdeme','Q suena CH suave. 帮 bāng = ayudar. Repetir verbo suaviza la petición.'),
+ L('我不明白','Wǒ bù míngbai','UO BU MING-BÁI','No entiendo','明白 míngbai = entender (literal: claro-blanco).'),
+ L('多少钱？','Duōshao qián?','DUO-SHAO CHIÉN?','¿Cuánto cuesta?','钱 qián = dinero. Pregunta esencial de viaje.'),
+ L('对不起','Duìbuqǐ','DUÉI-BU-CHI','Disculpe / lo siento','Respuesta: 没关系 méi guānxi (méi GUAN-si) = no importa.'),
+ L('再见','Zàijiàn','TSÁI-CHIÉN','Adiós','Literal: "de nuevo ver" — igual que Auf Wiedersehen alemán. 再 zài = de nuevo.')
+]},
+{id:'japones',cat:'Idiomas',ic:'🇯🇵',ti:'Japonés',fu:'Romaji + kana',lang:'ja-JP',cards:[
+ L('こんにちは','Konnichiwa','KON-NICHI-WA','Hola / buenas tardes','Se escribe konnichiwa pero la partícula は se lee WA. Saludo de día.'),
+ L('おはようございます','Ohayō gozaimasu','O-JÁIO GO-SÁI-MAS','Buenos días (formal)','Informal: おはよう ohayō. Gozaimasu eleva la cortesía.'),
+ L('ありがとうございます','Arigatō gozaimasu','A-RI-GÁ-TO GO-SÁI-MAS','Muchas gracias (formal)','La R japonesa es suave, entre R y L española.'),
+ L('私はリチャードです','Watashi wa Richādo desu','WA-TA-SHI WA RI-CHĀ-DO DES','Soy Richard','Desu = soy/es. La U final casi no suena: DES.'),
+ L('弁護士です','Bengoshi desu','BEN-GO-SHI DES','Soy abogado','Bengoshi = abogado. 弁護士: ben (defensa) + go (proteger) + shi (profesional).'),
+ L('助けてください','Tasukete kudasai','TAS-KE-TE KU-DA-SÁI','Ayúdeme, por favor','Kudasai = por favor (peticiones). Tasukete = ayudar/socorrer.'),
+ L('わかりません','Wakarimasen','WA-KA-RI-MA-SEN','No entiendo','Masen = forma negativa educada. Wakaru = entender.'),
+ L('いくらですか','Ikura desu ka','I-KU-RA DES KA?','¿Cuánto cuesta?','Ka al final convierte la frase en pregunta. Ikura = cuánto.'),
+ L('すみません','Sumimasen','SU-MI-MA-SEN','Disculpe / perdón / gracias','La palabra más útil de Japón: sirve para llamar, disculparse y agradecer.'),
+ L('さようなら','Sayōnara','SA-YŌ-NA-RA','Adiós','Implica despedida larga. Para "hasta luego": またね mata ne (MA-TA NE).')
+]},
+{id:'frances',cat:'Idiomas',ic:'🇫🇷',ti:'Francés',fu:'Pronunciación figurada',lang:'fr-FR',cards:[
+ L('Bonjour! Comment allez-vous?','/bɔ̃ʒuʁ kɔmɑ̃ ale vu/','BON-YÚR! KO-MAN TA-LÉ VU?','¡Buen día! ¿Cómo está usted?','Bon = BON nasal (no "bono"). Vous = usted/formal.'),
+ L("Je m'appelle Richard. Enchanté.",'/ʒə mapɛl ɑ̃ʃɑ̃te/','YE MA-PÉL RI-CHÁRD. AN-SHAN-TÉ','Me llamo Richard. Encantado.','Je = YE (J francesa suave, como el "ll" rioplatense suave).'),
+ L('Je suis avocat.','/ʒə sɥi avɔka/','YE SUÍ A-VO-KÁ','Soy abogado.','Suis = SUÍ (de être). Las consonantes finales francesas suelen ser mudas.'),
+ L("Pouvez-vous m'aider, s'il vous plaît?",'/puve vu mɛde sil vu plɛ/','PU-VÉ VU ME-DÉ, SIL VU PLÉ?','¿Puede ayudarme, por favor?','S\'il vous plaît = SIL VU PLÉ (literal: si a usted place).'),
+ L('Je ne comprends pas.','/ʒə nə kɔ̃pʁɑ̃ pa/','YE NE COM-PRAN PA','No entiendo','Negación sándwich: ne + verbo + pas. En habla rápida: "je comprends pas".'),
+ L('Combien ça coûte?','/kɔ̃bjɛ̃ sa kut/','COM-BIÉN SA KUT?','¿Cuánto cuesta?','Ça = SA (eso). Ç se lee S siempre.'),
+ L('Où est la gare?','/u ɛ la ɡaʁ/','U E LA GAR?','¿Dónde está la estación?','Où (dónde) con tilde grave; ou (o) sin tilde. ¡La tilde cambia el significado!'),
+ L('Je voudrais un café, s\'il vous plaît.','/ʒə vudʁɛ ɛ̃ kafe sil vu plɛ/','YE VU-DRÉ AN KA-FÉ, SIL VU PLÉ','Quisiera un café, por favor.','Voudrais = condicional de vouloir: cortesía elegante.'),
+ L('Merci beaucoup. Au revoir.','/mɛʁsi boku o ʁəvwaʁ/','MER-SÍ BO-KÚ. O RE-VUÁR','Muchas gracias. Adiós.','Beaucoup = BO-KÚ (mucho). Au revoir = al re-ver.'),
+ L('Parlez-vous espagnol?','/paʁle vu ɛspaɲɔl/','PAR-LÉ VU ES-PA-ÑOL?','¿Habla usted español?','Inversión verbo-sujeto = pregunta formal. GN francesa = Ñ.')
+]},
+{id:'italiano',cat:'Idiomas',ic:'🇮🇹',ti:'Italiano',fu:'Pronunciación figurada',lang:'it-IT',cards:[
+ L('Ciao! Come stai?','/tʃao kome stai/','CHÁO! KÓ-ME STÁI?','¡Hola! ¿Cómo estás?','Ciao = CHÁO (informal, sirve para hola y adiós). Come = KÓ-ME.'),
+ L('Buongiorno. Buonasera.','/bwɔnˈdʒorno bwɔnaˈsera/','BUON-YÓR-NO. BUO-NA-SÉ-RA','Buenos días. Buenas tardes/noches.','GI italiano = Y suave: giorno = YÓR-no. Buon = BUON.'),
+ L('Mi chiamo Richard. Piacere.','/mi ˈkjamo pjaˈtʃere/','MI KIÁ-MO RI-CHARD. PIA-CHÉ-RE','Me llamo Richard. Encantado.','CH italiano = K: chiamo = KIÁ-mo. CE/CI = CHE/CHE suaves: piacere = pia-CHÉ-re.'),
+ L('Sono avvocato.','/ˈsono avvoˈkato/','SÓ-NO AV-VO-KÁ-TO','Soy abogado.','Doble consonante se pronuncia doble: av-VO-ka-to (mantén la V).'),
+ L('Può aiutarmi, per favore?','/pwɔ ajuˈtarmi per faˈvore/','PUÓ A-YU-TAR-MI PER FA-VÓ-RE?','¿Puede ayudarme, por favor?','GLI italiano = LI suave: aiutarmi = a-yu-TAR-mi.'),
+ L('Non capisco.','/non kaˈpisko/','NON KA-PÍS-KO','No entiendo','Capire = entender. SC + I/E = SH: capisco = ka-PÍS-ko.'),
+ L('Quanto costa?','/ˈkwanto ˈkɔsta/','KUÁN-TO KÓS-TA?','¿Cuánto cuesta?','QU = KU. La doble S de costa se mantiene breve.'),
+ L("Dov'è la stazione?",'/dovɛ la statˈtsjone/','DO-VÉ LA STA-TSIÓ-NE?','¿Dónde está la estación?','ZIONE = TSIÓ-ne (¡no "sion"!): stazione, nazione, attenzione.'),
+ L('Vorrei un caffè, per favore.','/vorˈrɛi un kafˈfɛ per faˈvore/','VOR-RÉI UN KAF-FÉ PER FA-VÓ-RE','Quisiera un café, por favor.','Vorrei = condicional de volere: cortesía. Caffè con acento grave = É abierta.'),
+ L('Grazie mille. Arrivederci.','/ˈɡrattsje ˈmille arrivederˈtʃi/','GRÁ-TSIE MÍL-LE. A-RI-VE-DÉR-CHI','Mil gracias. Hasta la vista.','Grazie = GRÁ-tsie (¡no "grasie"! Z = TS). Arrivederci = al re-vernos.')
+]},
+/* ── MÉTODO ── */
+{id:'tecnicas',cat:'Método NZT',ic:'🧠',ti:'Técnicas de Estudio',fu:'Neurociencia del aprendizaje',cards:[
+ T('Active Recall (recuperación activa)','Cerrar el libro y esforzarte por recordar es LO que construye memoria. Releer crea ilusión de dominio; recuperar crea sinapsis. Por eso cada tarjeta NZT tiene una pregunta: respóndela mentalmente ANTES de revelar.','El esfuerzo de recordar es el ejercicio; la respuesta es solo la verificación.','¿Por qué releer 10 veces es peor que recordar 3 veces?','Releer es reconocimiento (fácil); recordar es generación (esfuerzo que consolida).'),
+ T('Repetición espaciada','Ebbinghaus: olvidas ~70% en 24h sin repaso. Repasar justo ANTES de olvidar aplana la curva: 1 día → 3 → 7 → 21 → 60. El botón "✓ Lo sé" de NZT-LEXICON programa exactamente esto.','No repases cuando lo sabes: repasa cuando estás a punto de olvidarlo.','¿Qué hace el motor Leitner de esta app?','Si aciertas, espacia el repaso; si fallas, lo trae pronto. Optimiza el momento exacto.'),
+ T('Técnica Feynman','1 Elige el concepto. 2 Explícalo como a un niño de 12 años, sin jerga. 3 Donde te trabes, ahí está tu laguna: vuelve a la fuente. 4 Simplifica y usa analogías.','Si no puedes explicarlo simple, no lo entiendes profundo.','¿Cuál es el paso más importante de Feynman?','Detectar el punto exacto donde tu explicación se rompe: ahí vive tu ignorancia real.'),
+ T('Chunking (fragmentación)','La memoria de trabajo sostiene ~4±1 bloques (Cowan). Agrupa información en bloques con significado: no memorices 1-9-9-9, memoriza "año 1999". Cada chunk comprime datos en una unidad.','La memoria no mide bits: mide bloques con significado.','¿Cómo chunking ayuda con vocabulario?','Agrupa por situación (restaurante, aeropuerto) en vez de listas sueltas: 1 chunk = 1 escena.'),
+ T('Interleaving (intercalado)','Mezclar materias en una sesión (física→inglés→lógica) supera al estudio en bloque para la retención a largo plazo: el cerebro aprende a ELEGIR la estrategia, no solo a ejecutarla.','Estudiar en bloque se siente mejor; intercalar recuerda mejor.','¿Por qué intercalar cuesta más pero funciona mejor?','Cada cambio obliga a reconstruir el contexto: ese esfuerzo extra es el que consolida.'),
+ T('Pomodoro y atención','25 min de foco total + 5 de descanso. La atención sostenida decae tras ~25-40 min; los descansos restauran neurotransmisores. 4 pomodoros → descanso largo de 20-30.','La disciplina no es fuerza bruta: es ritmo sostenible.','¿Qué haces en los 5 min de descanso?','Muévete, agua, mira lejos. NO redes: el scroll secuestra el sistema de recompensa.'),
+ T('Sueño y consolidación','Durante el sueño profundo, el hipocampo "reproduce" lo aprendido y lo transfiere a la corteza: la memoria se fija dormido. 7-9 horas. Repasar antes de dormir aprovecha la ventana.','Estudiar de noche y dormir bien vale más que estudiar de madrugada sin dormir.','¿Qué pasa con tu memoria si duermes 4 horas?','La consolidación se trunca: gran parte de lo estudiado nunca se transfiere a largo plazo.'),
+ T('Palacio de memoria (loci)','Asocia cada dato a un lugar de una ruta conocida (tu casa): la información espacial es la más antigua y robusta del cerebro. Recorre la ruta mentalmente para recuperar los datos.','Tu hipocampo es un GPS: úsalo para guardar datos abstractos en lugares concretos.','¿Por qué funciona el palacio de memoria?','La memoria espacial evolucionó para navegar; es más fuerte que la memoria verbal pura.'),
+ T('Mentalidad de crecimiento','Dweck: creer que la capacidad se desarrolla con esfuerzo cambia la química del aprendizaje: los errores se vuelven datos, no veredictos. La neuroplasticidad es real a cualquier edad. Ser mejor hombre es un hábito diario, no un evento.','No eres tu coeficiente: eres tu sistema de práctica. El carácter se entrena como el músculo.','¿Qué frase resume la mentalidad de crecimiento?','"Todavía no" en vez de "no puedo": el todavía convierte el fracaso en proceso.')
+]}
+];
+
+/* ═══════════════ MOTOR LEITNER + ESTADO ═══════════════ */
+const KEY='nztlexicon.v1';
+const INT=[0, 864e5, 3*864e5, 7*864e5, 21*864e5, 60*864e5]; // 1,3,7,21,60 días
+let S; try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.cards=S.cards||{}; S.pos=S.pos||{};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const cid=(lib,i)=>lib.id+':'+i;
+const box=(lib,i)=>(S.cards[cid(lib,i)]||{b:0}).b;
+const vencidas=()=>{const now=Date.now(),out=[];LIBROS.forEach(l=>l.cards.forEach((c,i)=>{const s=S.cards[cid(l,i)];if(s&&s.b>0&&s.next<=now)out.push({lib:l,i})}));return out};
+const progreso=l=>Math.round(100*l.cards.filter((c,i)=>box(l,i)>=3).length/l.cards.length);
+
+let libro=null,idx=0,modo='leer',cola=[],revelado=false;
+
+/* ═══════════════ AUDIO (SpeechSynthesis) ═══════════════ */
+function hablar(txt,lang,lento){
+  if(!('speechSynthesis' in window)){toast('⚠ Tu navegador no soporta síntesis de voz');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang=lang; u.rate=lento?0.55:0.9; u.pitch=1;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(lang.split('-')[0]));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+
+/* ═══════════════ VISTAS ═══════════════ */
+const $=id=>document.getElementById(id);
+function vista(v){['v-bib','v-read','v-done'].forEach(x=>$(x).classList.remove('on'));$(v).classList.add('on');
+  $('nav-bib').classList.toggle('active',v==='v-bib');$('nav-rep').classList.toggle('active',modo==='repaso'&&v!=='v-bib');
+  $('rep-badge').textContent=vencidas().length; window.scrollTo({top:0})}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
+
+function irBiblioteca(){
+  modo='leer';libro=null;
+  const cats={};LIBROS.forEach(l=>{(cats[l.cat]=cats[l.cat]||[]).push(l)});
+  $('v-bib').innerHTML=Object.entries(cats).map(([cat,ls])=>`
+    <h2 class="cat-title">${cat.toUpperCase()} <span class="muted mono">// ${ls.length} LIBROS</span></h2>
+    <div class="grid">${ls.map(l=>{const p=progreso(l);return`
+      <div class="book" onclick="abrirLibro('${l.id}')">
+        <div class="ic">${l.ic}</div><h3>${l.ti}</h3><div class="fu">📚 ${l.fu}</div>
+        <div class="meta"><span>${l.cards.length} TARJETAS</span><span>${p}% DOMINADO</span></div>
+        <div class="pbar"><div class="pfill" style="width:${p}%"></div></div>
+      </div>`}).join('')}</div>`).join('');
+  vista('v-bib');
+}
+
+function abrirLibro(id){
+  libro=LIBROS.find(l=>l.id===id);modo='leer';
+  idx=Math.min(S.pos[id]||0,libro.cards.length-1);revelado=false;
+  $('r-title').textContent=libro.ic+' '+libro.ti;
+  $('nav-controls').style.display='flex';
+  render();vista('v-read');
+}
+function irRepaso(){
+  cola=vencidas();modo='repaso';revelado=false;
+  if(!cola.length){$('d-ic').textContent='✅';$('d-title').textContent='Repaso al día';
+    $('d-msg').textContent='No hay tarjetas vencidas. El motor Leitner te traerá cada tarjeta justo antes de que la olvides. Vuelve mañana o avanza leyendo un libro nuevo.';
+    $('d-stats').textContent='COLA DE REPASO: 0 TARJETAS';vista('v-done');return}
+  libro=null;$('r-title').textContent='🔁 Repaso espaciado';$('nav-controls').style.display='none';
+  render();vista('v-read');
+}
+function salirLector(){speechSynthesis&&speechSynthesis.cancel();irBiblioteca()}
+
+/* ═══════════════ RENDER DE TARJETA ═══════════════ */
+function actual(){return modo==='repaso'?cola[0]:{lib:libro,i:idx}}
+function render(dir){
+  const a=actual();if(!a){fin();return}
+  const {lib,i}=a,c=lib.cards[i],card=$('card');
+  const total=modo==='repaso'?cola.length:lib.cards.length;
+  const pos=modo==='repaso'?1:i+1;
+  $('r-count').textContent=(modo==='repaso'?'COLA: ':'TARJETA ')+pos+' / '+total;
+  $('r-pbar').style.width=(modo==='repaso'?100*(1-cola.length/Math.max(1,vencidas().length+1)):100*(i+1)/total)+'%';
+  const b=box(lib,i);
+  $('dots').innerHTML=[1,2,3,4,5].map(n=>`<div class="dot${b>=n?' fill':''}"></div>`).join('');
+  let html=`<span class="chip">${lib.cat.toUpperCase()} · ${lib.fu}</span>`;
+  if(lib.lang){
+    html+=`<div class="lang-text">${c.t}</div><div class="lang-roman">${c.p}</div>
+      <div class="lang-fon"><b>🗣 PRONUNCIACIÓN PARA HISPANOHABLANTES</b>${c.f}</div>
+      <div class="lang-es">🇪🇸 ${c.e}</div><div class="lang-note">💡 ${c.n}</div>
+      <div class="audio-row">
+        <button class="btn btn-gold" onclick="hablar(libroOC(${i}).t,'${lib.lang}',false)">🔊 ESCUCHAR</button>
+        <button class="btn btn-cyan" onclick="hablar(libroOC(${i}).t,'${lib.lang}',true)">🐢 LENTO</button>
+      </div>`;
+  }else{
+    html+=`<h3>${c.t}</h3><div class="body">${c.c}</div>
+      <div class="gold-box"><b>⚡ DATO DE ORO NZT</b>${c.k}</div>
+      <div class="recall${revelado?' open':''}" id="recall">
+        <div class="q">🧠 ACTIVE RECALL: ${c.q}</div>
+        <button class="btn btn-cyan" onclick="revelar()">REVELAR RESPUESTA [ESPACIO]</button>
+        <div class="a">✓ ${c.a}</div>
+      </div>`;
+  }
+  card.className='card'+(dir?' in':'');card.innerHTML=html;
+}
+function libroOC(i){return actual().lib.cards[i]}
+function revelar(){revelado=true;const r=$('recall');if(r)r.classList.add('open')}
+function nav(d){
+  if(modo==='repaso')return;
+  const card=$('card');card.classList.add(d>0?'out-l':'out-r');
+  setTimeout(()=>{idx=Math.max(0,Math.min(libro.cards.length-1,idx+d));
+    if(d>0&&idx===libro.cards.length-1&&card.classList.contains('out-l')&&S.pos[libro.id]===libro.cards.length-1){}
+    S.pos[libro.id]=idx;save();revelado=false;render(true)},180);
+}
+function marcar(sabe){
+  const a=actual();if(!a)return;
+  const id=cid(a.lib,a.i),s=S.cards[id]||{b:0};
+  if(sabe){s.b=Math.min(5,s.b+1);s.next=Date.now()+INT[s.b];toast('✓ Sinapsis reforzada · repaso en '+['—','1 día','3 días','7 días','21 días','60 días'][s.b])}
+  else{s.b=1;s.next=Date.now()+6e5;toast('↻ Programada para repaso en 10 minutos')}
+  S.cards[id]=s;save();revelado=false;
+  const card=$('card');card.classList.add('out-l');
+  setTimeout(()=>{
+    if(modo==='repaso'){cola.shift();if(!cola.length){fin();return}render(true)}
+    else{if(idx>=libro.cards.length-1){fin();return}idx++;S.pos[libro.id]=idx;save();render(true)}
+  },180);
+}
+function fin(){
+  if(modo==='repaso'){$('d-ic').textContent='🧠';$('d-title').textContent='Repaso completado';
+    $('d-msg').textContent='Cada tarjeta vencida fue reevaluada. Las que sabías se espaciaron; las que fallaste volverán pronto. Así se construye memoria permanente.';
+    $('d-stats').textContent='TARJETAS PROCESADAS: '+vencidas().length+' · COLA RESTANTE: 0';
+  }else{
+    const p=progreso(libro);
+    $('d-ic').textContent=p>=100?'🏆':'📖';
+    $('d-title').textContent=libro.ti+' · recorrido completo';
+    $('d-msg').textContent=p>=100
+      ?'Dominio total. Este conocimiento ya es parte de tu arquitectura cognitiva, Lic. Suárez. El motor Leitner lo mantendrá vivo con repasos espaciados.'
+      :'Primera pasada completa. Ahora deja que el motor de repaso haga su trabajo: vuelve cuando la cola te llame. La maestría es repetición espaciada, no una lectura heroica.';
+    $('d-stats').textContent='DOMINIO: '+p+'% · '+libro.cards.filter((c,i)=>box(libro,i)>=3).length+'/'+libro.cards.length+' TARJETAS EN CAJA ≥3';
+  }
+  vista('v-done');
+}
+
+/* ═══════════════ SWIPE + TECLADO ═══════════════ */
+let tx=null;
+document.addEventListener('touchstart',e=>{if($('v-read').classList.contains('on'))tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(tx===null||!$('v-read').classList.contains('on'))return;
+  const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(Math.abs(dx)>60&&modo==='leer')nav(dx<0?1:-1);
+},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(!$('v-read').classList.contains('on'))return;
+  if(e.key==='ArrowRight')nav(1);
+  else if(e.key==='ArrowLeft')nav(-1);
+  else if(e.key===' '){e.preventDefault();revelar()}
+  else if(e.key==='1')marcar(false);
+  else if(e.key==='2')marcar(true);
+});
+
+/* ═══════════════ ARRANQUE ═══════════════ */
+irBiblioteca();
+</script>
+</body>
+</html>
